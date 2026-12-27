@@ -188,30 +188,55 @@ app.use(bodyParser.json());
 // });
 
 app.get("/allHoldings", async (req, res) => {
-  let allHoldings = await HoldingsModel.find({});
-  res.json(allHoldings);
+  try {
+    const allHoldings = await HoldingsModel.find({});
+    res.json(allHoldings);
+  } catch (err) {
+    res.status(500).json({ error: "Failed to fetch holdings", details: err.message });
+  }
 });
 
 app.get("/allPositions", async (req, res) => {
-  let allPositions = await PositionsModel.find({});
-  res.json(allPositions);
+  try {
+    const allPositions = await PositionsModel.find({});
+    res.json(allPositions);
+  } catch (err) {
+    res.status(500).json({ error: "Failed to fetch positions", details: err.message });
+  }
 });
 
 app.post("/newOrder", async (req, res) => {
-  let newOrder = new OrdersModel({
-    name: req.body.name,
-    qty: req.body.qty,
-    price: req.body.price,
-    mode: req.body.mode,
-  });
+  try {
+    const { name, qty, price, mode } = req.body || {};
+    if (!name || !qty || !price || !mode) {
+      return res.status(400).json({ error: "name, qty, price, and mode are required" });
+    }
 
-  newOrder.save();
+    const newOrder = new OrdersModel({ name, qty, price, mode });
+    await newOrder.save();
 
-  res.send("Order saved!");
+    res.status(201).json({ message: "Order saved!", order: newOrder });
+  } catch (err) {
+    res.status(500).json({ error: "Failed to save order", details: err.message });
+  }
 });
 
-app.listen(PORT, () => {
-  console.log("App started!");
-  mongoose.connect(uri);
-  console.log("DB started!");
-});
+const startServer = async () => {
+  if (!uri) {
+    console.error("MONGO_URL is missing. Copy backend/.env.example to backend/.env and set MONGO_URL.");
+    process.exit(1);
+  }
+
+  try {
+    await mongoose.connect(uri);
+    console.log("DB connected!");
+    app.listen(PORT, () => {
+      console.log(`Server started on port ${PORT}`);
+    });
+  } catch (err) {
+    console.error("Failed to connect to MongoDB:", err.message);
+    process.exit(1);
+  }
+};
+
+startServer();
