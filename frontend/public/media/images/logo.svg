@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 34" width="180" height="34">
+  <path d="M6 26 L18 6 L30 26 Z" fill="#387ed1"/>
+  <path d="M13 26 L21 13 L29 26 Z" fill="#60a5fa" opacity="0.8"/>
+  <text x="38" y="24" font-family="system-ui,-apple-system,sans-serif" font-size="21" font-weight="700" letter-spacing="1.5" fill="#387ed1">ZERODHA</text>
+</svg>
